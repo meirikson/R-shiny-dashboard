@@ -44,11 +44,15 @@ ui <- page_sidebar(
       selected = regions,
     ),
   ),
-  # Output: bar plot
+  # Output: plots and data frame
   page_fillable(
     layout_columns(
       plotOutput(outputId = "education_level_plot"),
       plotOutput(outputId = "literacy_rate_plot"),
+      height = 200
+    ),
+    card(
+      tableOutput(outputId = "filtered_table"), height = 100
     )
   )
 )
@@ -98,7 +102,7 @@ server <- function(input, output, session) {
   })
   
   output$filtered_table <- renderTable({
-    grouped_ed_level_df()
+    filtered_ed_df()
   })
   
   output$education_level_plot <- renderPlot({
