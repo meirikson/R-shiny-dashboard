@@ -13,9 +13,12 @@ regions <- c(
 )
 
 education_df <- read_csv("processed_global_education.csv") |>
+  mutate(
+    Country = `Countries and areas`
+  ) |>
   select(
     Region, 
-    `Countries and areas`, 
+    Country, 
     iso3, 
     Completion_Rate_Primary_Male, 
     Completion_Rate_Primary_Female, 
@@ -42,7 +45,12 @@ ui <- page_sidebar(
     ),
   ),
   # Output: bar plot
-  plotOutput(outputId = "education_level_plot")
+  page_fillable(
+    layout_columns(
+      plotOutput(outputId = "education_level_plot"),
+      plotOutput(outputId = "literacy_rate_plot"),
+    )
+  )
 )
 
 # Define server logic required to draw a histogram ----
@@ -96,21 +104,45 @@ server <- function(input, output, session) {
   output$education_level_plot <- renderPlot({
     grouped_ed_level_df() |>
     ggplot(aes(x = level, y = completion_rate, fill = sex)) +
-      geom_bar(stat = "summary", fun = "mean", position = "dodge") +
-      ylim(0, 100) +
+      geom_bar(stat = "summary", fun = "mean", position = "dodge", color = "black") +
+      scale_y_continuous(limits = c(0, 100), expand = c(0, 0)) +
       labs(
         title = "Average Completion Rate by Education Level and Sex",
         x = "Education Level",
         y = "Completion Rate (%)",
       ) +
       theme(
-        plot.title = element_text(size = 25, face = "bold"),
-        axis.text = element_text(size = 15),
-        axis.title = element_text(size = 21)
+        plot.title = element_text(size = 18, face = "bold"),
+        axis.text = element_text(size = 14),
+        axis.title = element_text(size = 18)
       )
   })
   
-  
+  output$literacy_rate_plot <- renderPlot({
+    filtered_ed_df() |> 
+      select(
+        Region,
+        Country,
+        Youth_15_24_Literacy_Rate_Male,
+        Youth_15_24_Literacy_Rate_Female,
+      ) |>
+      ggplot(aes(x = Youth_15_24_Literacy_Rate_Female, y = Youth_15_24_Literacy_Rate_Male, color = Region)) +
+      geom_point(size = 4) +
+      geom_abline(slope = 1, intercept = 0, color = "black", linetype = "dotted") +
+      labs(
+        title = "Male vs Female Youth Literacy Rate",
+        x = "Male Literacy Rate (%)",
+        y = "Female Literacy Rate (%)",
+      ) +
+      theme(
+        plot.title = element_text(size = 18, face = "bold"),
+        axis.text = element_text(size = 14),
+        axis.title = element_text(size = 18)
+      ) +
+      scale_x_continuous(limits = c(0, 100), expand = c(0, 0)) +
+      scale_y_continuous(limits = c(0, 100), expand = c(0, 0))
+      
+  })
   
 }
 
