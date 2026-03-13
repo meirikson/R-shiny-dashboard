@@ -3,15 +3,11 @@
   "locale": "en_CA",
   "platform": "4.5.1",
   "metadata": {
-    "appmode": "quarto-static",
-    "primary_rmd": "deleteme.qmd",
+    "appmode": "shiny",
+    "primary_rmd": null,
     "primary_html": null,
     "content_category": null,
     "has_parameters": false
-  },
-  "quarto": {
-    "version": "1.7.33",
-    "engines": ["knitr"]
   },
   "packages": {
     "DBI": {
@@ -3729,16 +3725,10 @@
     }
   },
   "files": {
-    "deleteme.qmd": {
-      "checksum": "d9ceb863c2018e850bbe3e53d1c4dacc"
-    },
-    "LICENSE": {
-      "checksum": "1e117e728f083bf2a0ccf2b816f82332"
-    },
-    "shinyapp/app.R": {
+    "app.R": {
       "checksum": "5ef234150e8c72ff56bc83a56f0ec783"
     },
-    "shinyapp/processed_global_education.csv": {
+    "processed_global_education.csv": {
       "checksum": "cadd748d693c21da9f9fb1957dc6e5e0"
     }
   },
