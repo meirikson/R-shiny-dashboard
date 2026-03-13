@@ -12,7 +12,20 @@ regions <- c(
   "South America"
 )
 
-education_df <- read_csv("processed_global_education.csv")
+education_df <- read_csv("processed_global_education.csv") |>
+  select(
+    Region, 
+    `Countries and areas`, 
+    iso3, 
+    Completion_Rate_Primary_Male, 
+    Completion_Rate_Primary_Female, 
+    Completion_Rate_Lower_Secondary_Male,
+    Completion_Rate_Lower_Secondary_Female,
+    Completion_Rate_Upper_Secondary_Male,
+    Completion_Rate_Upper_Secondary_Female,
+    Youth_15_24_Literacy_Rate_Male,
+    Youth_15_24_Literacy_Rate_Female
+  )
 
 # Define UI for app that displays world educational data
 ui <- page_sidebar(
@@ -28,8 +41,8 @@ ui <- page_sidebar(
       selected = regions,
     ),
   ),
-  # Output: Table
-  tableOutput("filtered_table")
+  # Output: bar plot
+  plotOutput(outputId = "education_level_plot")
 )
 
 # Define server logic required to draw a histogram ----
@@ -40,9 +53,65 @@ server <- function(input, output, session) {
       filter(Region %in% input$region_checkbox)
   })
   
-  output$filtered_table <- renderTable({
-    filtered_ed_df()
+  grouped_ed_level_df <- reactive({
+    filtered_ed_df() |>
+      select(
+        Region,
+        Completion_Rate_Primary_Male, 
+        Completion_Rate_Primary_Female, 
+        Completion_Rate_Lower_Secondary_Male,
+        Completion_Rate_Lower_Secondary_Female,
+        Completion_Rate_Upper_Secondary_Male,
+        Completion_Rate_Upper_Secondary_Female
+      ) |>
+      group_by(Region) |> 
+      summarise(across(where(is.numeric), ~ mean(.x, na.rm = TRUE))) |>
+      pivot_longer(
+        cols = c(
+          Completion_Rate_Primary_Male, 
+          Completion_Rate_Primary_Female, 
+          Completion_Rate_Lower_Secondary_Male,
+          Completion_Rate_Lower_Secondary_Female,
+          Completion_Rate_Upper_Secondary_Male,
+          Completion_Rate_Upper_Secondary_Female
+        ),
+        names_to = "level", 
+        values_to = "completion_rate"
+      ) |>
+      mutate(level = str_remove(level, "^Completion_Rate_")) |>
+      mutate(
+        sex = str_extract(level, "(Male|Female)$"),
+        level = str_remove(level, "_(Male|Female)$")
+      ) |>
+    mutate(
+      level = factor(level, levels = c("Primary", "Lower_Secondary", "Upper_Secondary"))
+    )
+
   })
+  
+  output$filtered_table <- renderTable({
+    grouped_ed_level_df()
+  })
+  
+  output$education_level_plot <- renderPlot({
+    grouped_ed_level_df() |>
+    ggplot(aes(x = level, y = completion_rate, fill = sex)) +
+      geom_bar(stat = "summary", fun = "mean", position = "dodge") +
+      ylim(0, 100) +
+      labs(
+        title = "Average Completion Rate by Education Level and Sex",
+        x = "Education Level",
+        y = "Completion Rate (%)",
+      ) +
+      theme(
+        plot.title = element_text(size = 25, face = "bold"),
+        axis.text = element_text(size = 15),
+        axis.title = element_text(size = 21)
+      )
+  })
+  
+  
+  
 }
 
 shinyApp(ui = ui, server = server)
