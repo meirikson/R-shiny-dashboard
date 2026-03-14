@@ -9,7 +9,7 @@ The dataset is sourced from [Kaggle - World Educational Data](https://www.kaggle
 
 ### Live Dashboard
 
-[Dashboard here!](https://connect.posit.cloud/meirikson/content/019ce8d9-ca09-9e98-8da3-ced5042358d5)
+[Dashboard here!](https://019ce8d9-ca09-9e98-8da3-ced5042358d5.share.connect.posit.cloud/)
 
 ## Getting Started
 
